@@ -8,15 +8,14 @@ class Waypoint(Enum):
     Blue = "b"
     Violet = "v"
 
-
 class StateMachine:
     def __init__(self, table: dict[tuple[Waypoint, Waypoint], tuple[Waypoint, int]], start: Waypoint) -> None:
         self.table = table
         self.state: Waypoint = start
         self.total: int = 0
 
-    def transition(self, symbol: Waypoint) -> int:
-        self.state, output = self.table[(self.state, symbol)]
+    def transition(self, waypoint: Waypoint) -> int:
+        self.state, output = self.table[(self.state, waypoint)]
         self.total += output
         return output
 
@@ -60,45 +59,34 @@ table: dict[tuple[Waypoint, Waypoint], tuple[Waypoint, int]] = {
     (Waypoint.Violet, Waypoint.Violet): (Waypoint.Violet, 6),
 }
 
-def optimise_route(route: list[Waypoint]) -> list[Waypoint]:
-
-    priority: dict[Waypoint, int] = {
-        Waypoint.Red: 0,
-        Waypoint.Violet: 0,
-        Waypoint.Blue: 0,
-        Waypoint.Green: 0,
-        Waypoint.Yellow: 0,
-        Waypoint.Orange: 0,
-    }
-
-    optimised: list[Waypoint] = []
-
-    for waypoint in route:
-        priority[waypoint] += 1
-
-    for step, count in priority.items():
-        for _ in range(count):
-            optimised.append(step)
-
-    return optimised
 
 with open("input") as file:
     for route in file:
         route = route.strip()
 
-        route_sm: StateMachine = StateMachine(table = table, start = Waypoint.Red)
-        program_sm: StateMachine = StateMachine(table = table, start = Waypoint.Red)
+        route_sm: StateMachine = StateMachine(table=table, start=Waypoint.Red)
+        program_sm: StateMachine = StateMachine(table=table, start=Waypoint.Red)
 
-        program_route: list[Waypoint] = []
+        waypoint_counts: dict[Waypoint, int] = {
+            # This dict specifies them in order of most distance between waypoints assuming a red start
+            # the order of this dict is why this solution works for part 2
+            Waypoint.Red: 0,
+            Waypoint.Violet: 0,
+            Waypoint.Blue: 0,
+            Waypoint.Green: 0,
+            Waypoint.Yellow: 0,
+            Waypoint.Orange: 0,
+        }
 
         for point in route:
             waypoint: Waypoint = Waypoint(point)
-            route_sm.transition(waypoint)
-            program_route.append(waypoint) # build this while we're here for part 2
+            route_sm.transition(waypoint=waypoint)
+            waypoint_counts[waypoint] += 1
 
         print(f"Part 1: {route_sm.total}")
 
-        for point in optimise_route(program_route):
-            program_sm.transition(point)
+        for waypoint, count in waypoint_counts.items():
+            for _ in range(count):
+                program_sm.transition(waypoint=waypoint)
 
         print(f"Part 2: {program_sm.total}")
