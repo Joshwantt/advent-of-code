@@ -1,4 +1,3 @@
-input: list = []
 counts: dict[int,int] = {}
 
 def input_to_list(file: str) -> list:
@@ -45,12 +44,9 @@ def find_three(id_counts: dict[int,int], largest: bool) -> list[tuple[int,int]]:
     return stack
 
 with open("input") as file:
-    input = input_to_list(file.read())
-
-for line in input:
-    id = int(line)
-    counts[id] = counts.get(id, 0) + 1
-
+    for line in file:
+        id = int(line)
+        counts[id] = counts.get(id, 0) + 1
 
 top_three: list = find_three(counts, largest=True)
 bottom_three: list = find_three(counts, largest=False)
