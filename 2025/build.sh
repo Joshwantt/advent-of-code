@@ -1,0 +1,1 @@
+clang DayTwo/solution.c -Werror=vla -Wall -Werror -g
