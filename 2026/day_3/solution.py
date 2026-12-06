@@ -31,6 +31,10 @@ class TreeMap:
                         continue
 
                     top_is_tree: bool = self.position_has_tree(row=top_row, col=left_col)
+
+                    if not top_is_tree:
+                        continue
+
                     top_right_is_tree: bool = self.position_has_tree(row=top_row, col=right_col)
 
                     if top_is_tree and top_right_is_tree:
